@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: docmind
+      POSTGRES_PASSWORD: docmind
+      POSTGRES_DB: docmind
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docmind"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=docmind;Username=docmind;Password=docmind
+      Anthropic__ApiKey: ${ANTHROPIC_API_KEY:-}
+      Voyage__ApiKey: ${VOYAGE_API_KEY:-}
